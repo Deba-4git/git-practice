@@ -1,0 +1,23 @@
+name: Docker-compose_test CI
+
+on: workflow_dispatch
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code to runner repo
+        uses: actions/checkout@v4
+
+      - name: Build and start services
+        run: docker compose -f docker-compose_test.yaml up -d --build
+
+      - name: Wait for services to be ready
+        run: |
+          for i in {1..20}; do
+            curl -sf http://localhost:5000 && exit 0
+            sleep 3
+          done
+          echo "web nginx did not start"
+          docker compose logs
+          exit 1
